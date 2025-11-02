@@ -1,16 +1,15 @@
 pipeline {
-    agent none
+    agent any  // run all stages on the Jenkins master
 
     stages {
         stage('Checkout') {
-            agent { label 'build-node' }
             steps {
+                echo 'Checking out source code...'
                 checkout scm
             }
         }
 
         stage('Build') {
-            agent { label 'build-node' }
             steps {
                 echo 'Building the Maven project...'
                 sh 'mvn -B clean compile'
@@ -18,16 +17,15 @@ pipeline {
         }
 
         stage('Test') {
-            agent { label 'test-node' }
             steps {
-                echo 'Running tests on test-node...'
+                echo 'Running tests...'
                 sh 'mvn -B test'
             }
         }
 
         stage('Archive Results') {
-            agent { label 'build-node' }
             steps {
+                echo 'Archiving build artifacts...'
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
